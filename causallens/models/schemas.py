@@ -158,6 +158,61 @@ class BlastRadiusReport:
 
 
 @dataclass(frozen=True)
+class DependencyGraphNode:
+    """JSON-serializable microservice node in the dependency graph."""
+
+    service: str
+    status: str
+    health_color: str
+    latency_p95_ms: float
+    error_rate_pct: float
+    cpu_pct: float
+    role: str
+    impact_tier: str
+    hop_distance: int | None
+    is_initial_failure: bool
+    is_downstream_affected: bool
+    in_degree: int
+    out_degree: int
+    depends_on: List[str] = field(default_factory=list)
+    called_by: List[str] = field(default_factory=list)
+    root_cause_rank: int | None = None
+    root_cause_confidence: float | None = None
+    fault_type: str | None = None
+
+
+@dataclass(frozen=True)
+class DependencyGraphEdge:
+    """JSON-serializable directed edge (caller -> dependency)."""
+
+    source: str
+    target: str
+    relationship: str = "depends_on"
+    is_impact_path: bool = False
+    observed_calls: int | None = None
+    failed_calls: int | None = None
+
+
+@dataclass(frozen=True)
+class DependencyGraphReport:
+    """Complete JSON-serializable NetworkX dependency graph and impact payload."""
+
+    scenario_id: str
+    incident: IncidentSummary
+    total_services: int
+    total_dependencies: int
+    initial_failing_service: str | None
+    direct_affected_services: List[str]
+    indirect_affected_services: List[str]
+    unaffected_services: List[str]
+    blast_radius_pct: float
+    nodes: List[DependencyGraphNode]
+    edges: List[DependencyGraphEdge]
+    schema_version: str = "1.0"
+    is_simulated_data: bool = True
+
+
+@dataclass(frozen=True)
 class RecoveryRecommendation:
     """Advisory, simulated recovery suggestion grounded in RCA and blast radius."""
 
