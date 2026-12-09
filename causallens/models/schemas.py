@@ -125,6 +125,7 @@ class InvestigationReport:
     evidence_gaps: List[EvidenceGap]
     is_simulated_data: bool = True
     generation_mode: str = "simulated_deterministic_no_llm"
+    recovery_recommendations: List[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
